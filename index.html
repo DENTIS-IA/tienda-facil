@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🛍️ Tienda Fácil</title>
+    <style>
+        :root {
+            --primary-color: #ec4899;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --bg-from: #fdf2f8;
+            --bg-to: #fce7f3;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Arial Rounded MT Bold', cursive, sans-serif;
+            background: linear-gradient(135deg, var(--bg-from) 0%, var(--bg-to) 100%);
+            min-height: 100vh;
+            padding: 10px;
+            color: #1f2937;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px;
+            background: white;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(236, 72, 153, 0.2);
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 40px;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .theme-selector {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+
+        .theme-btn {
+            padding: 10px 20px;
+            font-size: 18px;
+            font-weight: bold;
+            border: 3px solid var(--primary-color);
+            border-radius: 12px;
+            cursor: pointer;
+            background: white;
+            color: var(--primary-color);
+            transition: all 0.3s;
+        }
+
+        .theme-btn:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .theme-menu {
+            position: absolute;
+            top: 60px;
+            right: 0;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            display: none;
+            z-index: 1000;
+            min-width: 250px;
+        }
+
+        .theme-menu.active {
+            display: block;
+        }
+
+        .theme-option {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 12px;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .theme-option:hover {
+            transform: scale(1.05);
+        }
+
+        .theme-option.active {
+            border: 3px solid #1f2937;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .theme-color-preview {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            margin-right: 15px;
+            border: 2px solid #e5e7eb;
+        }
+
+        .theme-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 20px 40px;
+            font-size: 22px;
+            font-weight: bold;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            background: white;
+            color: #1f2937;
+            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: var(--primary-color);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* VENTA SCREEN */
+        .venta-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 768px) {
+            .venta-container {
+                grid-template-columns: 60% 38%;
+            }
+        }
+
+        .products-section {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 6px rgba(236, 72, 153, 0.2);
+        }
+
+        .products-section h2 {
+            font-size: 30px;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            width: 100%;
+            height: 60px;
+            font-size: 24px;
+            padding: 15px 20px;
+            border: 4px solid var(--primary-color);
+            border-radius: 15px;
+            font-family: 'Comic Sans MS', 'Arial Rounded MT Bold', cursive, sans-serif;
+        }
+
+        .search-input:focus {
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.2);
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px 20px;
+            font-size: 28px;
+            color: #9ca3af;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        @media (min-width: 500px) {
+            .products-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .product-btn {
+            height: 120px;
+            font-size: 24px;
+            font-weight: bold;
+            border: 4px solid var(--primary-color);
+            border-radius: 20px;
+            cursor: pointer;
+            background: linear-gradient(135deg, var(--bg-from) 0%, var(--bg-to) 100%);
+            color: #1f2937;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .product-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(236, 72, 153, 0.4);
+        }
+
+        .product-btn:active {
+            transform: scale(0.98);
+        }
+
+        .product-price {
+            font-size: 28px;
+            color: var(--primary-color);
+        }
+
+        .cart-section {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 6px rgba(236, 72, 153, 0.2);
+        }
+
+        .cart-section h2 {
+            font-size: 30px;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .cart-items {
+            margin-bottom: 20px;
+            min-height: 150px;
+        }
+
+        .cart-item {
+            background: #fef3c7;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 10px;
+            border: 3px solid #fbbf24;
+        }
+
+        .cart-item-name {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #1f2937;
+        }
+
+        .cart-item-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .qty-btn {
+            width: 50px;
+            height: 50px;
+            font-size: 30px;
+            font-weight: bold;
+            border: 3px solid var(--primary-color);
+            border-radius: 12px;
+            cursor: pointer;
+            background: white;
+            color: var(--primary-color);
+        }
+
+        .qty-btn:active {
+            transform: scale(0.9);
+        }
+
+        .qty-display {
+            font-size: 28px;
+            font-weight: bold;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .remove-btn {
+            width: 60px;
+            height: 60px;
+            font-size: 30px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            background: var(--danger-color);
+            color: white;
+            font-weight: bold;
+        }
+
+        .remove-btn:active {
+            transform: scale(0.9);
+        }
+
+        .cart-total {
+            background: #d1fae5;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 4px solid var(--success-color);
+        }
+
+        .cart-total-label {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .cart-total-amount {
+            font-size: 48px;
+            font-weight: bold;
+            color: var(--success-color);
+            margin-top: 5px;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .big-btn {
+            height: 80px;
+            font-size: 28px;
+            font-weight: bold;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .big-btn:active {
+            transform: scale(0.98);
+        }
+
+        .cobrar-btn {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .cobrar-btn:hover {
+            background: var(--success-color);
+            filter: brightness(0.9);
+        }
+
+        .clear-btn {
+            background: var(--danger-color);
+            color: white;
+            height: 60px;
+            font-size: 22px;
+        }
+
+        .clear-btn:hover {
+            background: var(--danger-color);
+            filter: brightness(0.9);
+        }
+
+        /* CALCULATOR */
+        .calculator {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 4px 6px rgba(236, 72, 153, 0.2);
+            margin-top: 20px;
+            display: none;
+        }
+
+        .calculator.active {
+            display: block;
+        }
+
+        .calculator h3 {
+            font-size: 32px;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .calc-input-group {
+            margin-bottom: 20px;
+        }
+
+        .calc-label {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .calc-input {
+            width: 100%;
+            height: 70px;
+            font-size: 32px;
+            font-weight: bold;
+            text-align: center;
+            border: 4px solid var(--primary-color);
+            border-radius: 15px;
+            padding: 10px;
+        }
+
+        .change-display {
+            background: #d1fae5;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 4px solid var(--success-color);
+        }
+
+        .change-label {
+            font-size: 28px;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .change-amount {
+            font-size: 60px;
+            font-weight: bold;
+            color: var(--success-color);
+            margin-top: 10px;
+        }
+
+        .done-btn {
+            background: var(--success-color);
+            color: white;
+            width: 100%;
+            height: 80px;
+            font-size: 32px;
+            font-weight: bold;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .done-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* AGREGAR PRODUCTOS */
+        .add-product-section {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 4px 6px rgba(236, 72, 153, 0.2);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .add-product-section h2 {
+            font-size: 32px;
+            color: var(--primary-color);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: block;
+            color: #1f2937;
+        }
+
+        .form-input {
+            width: 100%;
+            height: 70px;
+            font-size: 28px;
+            padding: 15px;
+            border: 4px solid var(--primary-color);
+            border-radius: 15px;
+        }
+
+        .add-btn {
+            background: var(--primary-color);
+            color: white;
+            width: 100%;
+            height: 90px;
+            font-size: 32px;
+            font-weight: bold;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .add-btn:active {
+            transform: scale(0.98);
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 40px 20px;
+            font-size: 24px;
+            color: #9ca3af;
+        }
+
+        .product-list {
+            margin-top: 30px;
+        }
+
+        .product-list-item {
+            background: #fef3c7;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 3px solid #fbbf24;
+        }
+
+        .product-info {
+            flex: 1;
+        }
+
+        .product-info-name {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .product-info-price {
+            font-size: 28px;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .delete-product-btn {
+            width: 60px;
+            height: 60px;
+            font-size: 28px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            background: var(--danger-color);
+            color: white;
+            font-weight: bold;
+        }
+
+        .delete-product-btn:active {
+            transform: scale(0.9);
+        }
+
+        /* DATOS TAB */
+        .data-section {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 4px 6px rgba(236, 72, 153, 0.2);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .data-section h2 {
+            font-size: 32px;
+            color: var(--primary-color);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .data-card {
+            background: linear-gradient(135deg, var(--bg-from) 0%, var(--bg-to) 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 3px solid var(--primary-color);
+        }
+
+        .data-card h3 {
+            font-size: 24px;
+            margin-bottom: 15px;
+            color: #1f2937;
+        }
+
+        .data-card p {
+            font-size: 18px;
+            color: #6b7280;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .data-btn {
+            width: 100%;
+            height: 70px;
+            font-size: 24px;
+            font-weight: bold;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 10px;
+        }
+
+        .data-btn:active {
+            transform: scale(0.98);
+        }
+
+        .export-btn {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .import-btn {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .clear-data-btn {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .storage-info {
+            background: #e0f2fe;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #0284c7;
+            margin-bottom: 20px;
+        }
+
+        .storage-info-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #0c4a6e;
+        }
+
+        .storage-info-item {
+            font-size: 18px;
+            padding: 8px 0;
+            color: #075985;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #bae6fd;
+        }
+
+        .storage-info-item:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🛍️ TIENDA FÁCIL</h1>
+        <div class="theme-selector">
+            <button class="theme-btn" onclick="toggleThemeMenu()">🎨 TEMAS</button>
+            <div class="theme-menu" id="theme-menu">
+                <div class="theme-option active" onclick="applyTheme('rosa')" data-theme="rosa">
+                    <div class="theme-color-preview" style="background: #ec4899;"></div>
+                    <div class="theme-name">Rosa Brillante</div>
+                </div>
+                <div class="theme-option" onclick="applyTheme('azul')" data-theme="azul">
+                    <div class="theme-color-preview" style="background: #3b82f6;"></div>
+                    <div class="theme-name">Azul Cielo</div>
+                </div>
+                <div class="theme-option" onclick="applyTheme('verde')" data-theme="verde">
+                    <div class="theme-color-preview" style="background: #16a34a;"></div>
+                    <div class="theme-name">Verde Naturaleza</div>
+                </div>
+                <div class="theme-option" onclick="applyTheme('naranja')" data-theme="naranja">
+                    <div class="theme-color-preview" style="background: #f97316;"></div>
+                    <div class="theme-name">Naranja Energía</div>
+                </div>
+                <div class="theme-option" onclick="applyTheme('purpura')" data-theme="purpura">
+                    <div class="theme-color-preview" style="background: #a855f7;"></div>
+                    <div class="theme-name">Púrpura Místico</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('venta')">💰 VENTA</button>
+        <button class="tab-btn" onclick="switchTab('agregar')">➕ PRODUCTOS</button>
+        <button class="tab-btn" onclick="switchTab('datos')">⚙️ DATOS</button>
+    </div>
+
+    <!-- VENTA TAB -->
+    <div id="venta-tab" class="tab-content active">
+        <div class="venta-container">
+            <div class="products-section">
+                <h2>🍭 PRODUCTOS</h2>
+                <div class="search-box">
+                    <input type="text" class="search-input" id="search-input" placeholder="🔍 Buscar producto..." oninput="filterProducts()">
+                </div>
+                <div class="products-grid" id="products-grid">
+                    <!-- Products will be rendered here -->
+                </div>
+            </div>
+
+            <div class="cart-section">
+                <h2>🛒 CARRITO</h2>
+                <div class="cart-items" id="cart-items">
+                    <div class="empty-cart">Carrito vacío 🛒</div>
+                </div>
+                <div class="cart-total">
+                    <div class="cart-total-label">TOTAL:</div>
+                    <div class="cart-total-amount" id="cart-total">S/ 0.00</div>
+                </div>
+                <div class="action-buttons">
+                    <button class="big-btn cobrar-btn" onclick="showCalculator()">💵 COBRAR</button>
+                    <button class="big-btn clear-btn" onclick="clearCart()">❌ VACIAR CARRITO</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CALCULATOR -->
+        <div class="calculator" id="calculator">
+            <h3>💰 CALCULADORA</h3>
+            <div class="calc-input-group">
+                <label class="calc-label">💵 Total a Pagar:</label>
+                <input type="number" class="calc-input" id="total-input" readonly>
+            </div>
+            <div class="calc-input-group">
+                <label class="calc-label">💵 Dinero Recibido:</label>
+                <input type="number" class="calc-input" id="cash-input" oninput="calculateChange()" step="0.01">
+            </div>
+            <div class="change-display" id="change-display" style="display: none;">
+                <div class="change-label">CAMBIO:</div>
+                <div class="change-amount" id="change-amount">S/ 0.00</div>
+            </div>
+            <button class="done-btn" onclick="completeSale()">✅ LISTO</button>
+        </div>
+    </div>
+
+    <!-- DATOS TAB -->
+    <div id="datos-tab" class="tab-content">
+        <div class="data-section">
+            <h2>⚙️ GESTIÓN DE DATOS</h2>
+            
+            <div class="storage-info">
+                <div class="storage-info-title">📊 Estado de Almacenamiento</div>
+                <div class="storage-info-item">
+                    <span>Productos guardados:</span>
+                    <strong id="products-count">0</strong>
+                </div>
+                <div class="storage-info-item">
+                    <span>Tema activo:</span>
+                    <strong id="theme-name">Rosa Brillante</strong>
+                </div>
+                <div class="storage-info-item">
+                    <span>Artículos en carrito:</span>
+                    <strong id="cart-count">0</strong>
+                </div>
+            </div>
+
+            <div class="data-card">
+                <h3>💾 Exportar Datos</h3>
+                <p>Descarga una copia de seguridad de todos tus productos, tema y configuración en formato JSON.</p>
+                <button class="data-btn export-btn" onclick="exportData()">📥 DESCARGAR BACKUP</button>
+            </div>
+
+            <div class="data-card">
+                <h3>📤 Importar Datos</h3>
+                <p>Restaura tus datos desde un archivo de respaldo JSON previamente exportado.</p>
+                <input type="file" id="import-file" class="file-input" accept=".json" onchange="importData()">
+                <button class="data-btn import-btn" onclick="document.getElementById('import-file').click()">📤 CARGAR BACKUP</button>
+            </div>
+
+            <div class="data-card">
+                <h3>🗑️ Borrar Todos los Datos</h3>
+                <p>Elimina permanentemente todos los productos, configuraciones y carrito. Esta acción no se puede deshacer.</p>
+                <button class="data-btn clear-data-btn" onclick="clearAllData()">⚠️ BORRAR TODO</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AGREGAR PRODUCTOS TAB -->
+    <div id="agregar-tab" class="tab-content">
+        <div class="add-product-section">
+            <h2>➕ AGREGAR PRODUCTO</h2>
+            <div class="form-group">
+                <label class="form-label">📝 Nombre del Producto:</label>
+                <input type="text" class="form-input" id="product-name" placeholder="Ej: Chicle">
+            </div>
+            <div class="form-group">
+                <label class="form-label">💰 Precio:</label>
+                <input type="number" class="form-input" id="product-price" placeholder="Ej: 5.00" step="0.01">
+            </div>
+            <button class="add-btn" onclick="addProduct()">➕ AGREGAR</button>
+
+            <div class="product-list" id="product-list">
+                <!-- Product list will be rendered here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Color themes
+        const themes = {
+            rosa: {
+                primary: '#ec4899',
+                success: '#10b981',
+                danger: '#ef4444',
+                bgFrom: '#fdf2f8',
+                bgTo: '#fce7f3'
+            },
+            azul: {
+                primary: '#3b82f6',
+                success: '#10b981',
+                danger: '#ef4444',
+                bgFrom: '#eff6ff',
+                bgTo: '#dbeafe'
+            },
+            verde: {
+                primary: '#16a34a',
+                success: '#059669',
+                danger: '#ef4444',
+                bgFrom: '#f0fdf4',
+                bgTo: '#dcfce7'
+            },
+            naranja: {
+                primary: '#f97316',
+                success: '#10b981',
+                danger: '#ef4444',
+                bgFrom: '#fff7ed',
+                bgTo: '#fed7aa'
+            },
+            purpura: {
+                primary: '#a855f7',
+                success: '#10b981',
+                danger: '#ef4444',
+                bgFrom: '#faf5ff',
+                bgTo: '#e9d5ff'
+            }
+        };
+
+        let currentTheme = 'rosa';
+
+        // Storage keys
+        const STORAGE_KEYS = {
+            products: 'tiendafacil_products',
+            theme: 'tiendafacil_theme',
+            cart: 'tiendafacil_cart',
+            nextId: 'tiendafacil_nextid'
+        };
+
+        // Default data
+        const DEFAULT_PRODUCTS = [
+            { id: 1, name: "Refresco", price: 3.50 },
+            { id: 2, name: "Galletas", price: 2.00 },
+            { id: 3, name: "Agua", price: 1.50 },
+            { id: 4, name: "Jugo", price: 4.00 },
+            { id: 5, name: "Snack", price: 2.50 }
+        ];
+
+        // Initial data (will be loaded from localStorage)
+        let products = [];
+        let cart = [];
+        let nextProductId = 6;
+
+        // Storage abstraction layer
+        const Storage = {
+            available: false,
+            memoryStore: {},
+            
+            init() {
+                try {
+                    const test = '__test__';
+                    // Storage disabled in sandbox
+                    this.available = true;
+                } catch (e) {
+                    this.available = false;
+                }
+            },
+            
+            setItem(key, value) {
+                if (this.available) {
+                    try {
+                        // Storage not available
+                    } catch (e) {
+                        this.memoryStore[key] = value;
+                    }
+                } else {
+                    this.memoryStore[key] = value;
+                }
+            },
+            
+            getItem(key) {
+                if (this.available) {
+                    try {
+                        return return null;
+                    } catch (e) {
+                        return this.memoryStore[key] || null;
+                    }
+                } else {
+                    return this.memoryStore[key] || null;
+                }
+            },
+            
+            removeItem(key) {
+                if (this.available) {
+                    try {
+                        // Storage cleared
+                    } catch (e) {
+                        delete this.memoryStore[key];
+                    }
+                } else {
+                    delete this.memoryStore[key];
+                }
+            }
+        };
+        
+        Storage.init();
+
+        // Storage Functions
+        function saveProducts() {
+            try {
+                Storage.setItem(STORAGE_KEYS.products, JSON.stringify(products));
+                Storage.setItem(STORAGE_KEYS.nextId, nextProductId.toString());
+            } catch (e) {
+                console.warn('Error saving products:', e);
+            }
+        }
+
+        function loadProducts() {
+            try {
+                const saved = Storage.getItem(STORAGE_KEYS.products);
+                if (saved) {
+                    products = JSON.parse(saved);
+                    const savedId = Storage.getItem(STORAGE_KEYS.nextId);
+                    if (savedId) {
+                        nextProductId = parseInt(savedId);
+                    }
+                } else {
+                    products = [...DEFAULT_PRODUCTS];
+                    saveProducts();
+                }
+            } catch (e) {
+                console.warn('Error loading products:', e);
+                products = [...DEFAULT_PRODUCTS];
+            }
+        }
+
+        function saveTheme() {
+            try {
+                Storage.setItem(STORAGE_KEYS.theme, currentTheme);
+            } catch (e) {
+                console.warn('Error saving theme:', e);
+            }
+        }
+
+        function loadTheme() {
+            try {
+                const saved = Storage.getItem(STORAGE_KEYS.theme);
+                if (saved && themes[saved]) {
+                    currentTheme = saved;
+                    applyTheme(saved);
+                }
+            } catch (e) {
+                console.warn('Error loading theme:', e);
+            }
+        }
+
+        function saveCart() {
+            try {
+                Storage.setItem(STORAGE_KEYS.cart, JSON.stringify(cart));
+            } catch (e) {
+                console.warn('Error saving cart:', e);
+            }
+        }
+
+        function loadCart() {
+            try {
+                const saved = Storage.getItem(STORAGE_KEYS.cart);
+                if (saved) {
+                    cart = JSON.parse(saved);
+                }
+            } catch (e) {
+                console.warn('Error loading cart:', e);
+                cart = [];
+            }
+        }
+
+        // Initialize app
+        function init() {
+            loadProducts();
+            loadTheme();
+            loadCart();
+            renderProducts();
+            renderCart();
+            renderProductList();
+            updateStorageInfo();
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Render products
+        function renderProducts(filteredProducts = null) {
+            const grid = document.getElementById('products-grid');
+            grid.innerHTML = '';
+
+            const productsToRender = filteredProducts !== null ? filteredProducts : products;
+
+            if (productsToRender.length === 0) {
+                grid.innerHTML = '<div class="no-results">No encontré nada 🤔</div>';
+                return;
+            }
+
+            productsToRender.forEach(product => {
+                const btn = document.createElement('button');
+                btn.className = 'product-btn';
+                btn.innerHTML = `
+                    <div>${product.name}</div>
+                    <div class="product-price">S/ ${product.price.toFixed(2)}</div>
+                `;
+                btn.onclick = () => addToCart(product.id);
+                grid.appendChild(btn);
+            });
+        }
+
+        // Filter products by search
+        function filterProducts() {
+            const searchTerm = document.getElementById('search-input').value.toLowerCase().trim();
+            
+            if (searchTerm === '') {
+                renderProducts();
+                return;
+            }
+
+            const filtered = products.filter(product => 
+                product.name.toLowerCase().includes(searchTerm)
+            );
+            
+            renderProducts(filtered);
+        }
+
+        // Add to cart
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const cartItem = cart.find(item => item.id === productId);
+            if (cartItem) {
+                cartItem.quantity++;
+            } else {
+                cart.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    quantity: 1
+                });
+            }
+
+            saveCart();
+            renderCart();
+            updateStorageInfo();
+        }
+
+        // Render cart
+        function renderCart() {
+            const cartContainer = document.getElementById('cart-items');
+            const totalElement = document.getElementById('cart-total');
+
+            if (cart.length === 0) {
+                cartContainer.innerHTML = '<div class="empty-cart">Carrito vacío 🛒</div>';
+                totalElement.textContent = 'S/ 0.00';
+                return;
+            }
+
+            let html = '';
+            let total = 0;
+
+            cart.forEach(item => {
+                const subtotal = item.price * item.quantity;
+                total += subtotal;
+
+                html += `
+                    <div class="cart-item">
+                        <div class="cart-item-name">${item.name}</div>
+                        <div class="cart-item-controls">
+                            <div class="qty-controls">
+                                <button class="qty-btn" onclick="decreaseQuantity(${item.id})">-</button>
+                                <div class="qty-display">${item.quantity}</div>
+                                <button class="qty-btn" onclick="increaseQuantity(${item.id})">+</button>
+                            </div>
+                            <div style="font-size: 24px; font-weight: bold;">S/ ${subtotal.toFixed(2)}</div>
+                            <button class="remove-btn" onclick="removeFromCart(${item.id})">❌</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            cartContainer.innerHTML = html;
+            totalElement.textContent = 'S/ ' + total.toFixed(2);
+        }
+
+        // Increase quantity
+        function increaseQuantity(productId) {
+            const cartItem = cart.find(item => item.id === productId);
+            if (cartItem) {
+                cartItem.quantity++;
+                saveCart();
+                renderCart();
+                updateStorageInfo();
+            }
+        }
+
+        // Decrease quantity
+        function decreaseQuantity(productId) {
+            const cartItem = cart.find(item => item.id === productId);
+            if (cartItem) {
+                cartItem.quantity--;
+                if (cartItem.quantity <= 0) {
+                    removeFromCart(productId);
+                } else {
+                    saveCart();
+                    renderCart();
+                    updateStorageInfo();
+                }
+            }
+        }
+
+        // Remove from cart
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            saveCart();
+            renderCart();
+            updateStorageInfo();
+        }
+
+        // Clear cart
+        function clearCart() {
+            cart = [];
+            saveCart();
+            renderCart();
+            hideCalculator();
+            updateStorageInfo();
+        }
+
+        // Show calculator
+        function showCalculator() {
+            if (cart.length === 0) {
+                alert('¡El carrito está vacío! 🛒');
+                return;
+            }
+
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            document.getElementById('total-input').value = total.toFixed(2);
+            document.getElementById('cash-input').value = '';
+            document.getElementById('change-display').style.display = 'none';
+            document.getElementById('calculator').classList.add('active');
+        }
+
+        // Hide calculator
+        function hideCalculator() {
+            document.getElementById('calculator').classList.remove('active');
+        }
+
+        // Calculate change
+        function calculateChange() {
+            const total = parseFloat(document.getElementById('total-input').value);
+            const cash = parseFloat(document.getElementById('cash-input').value);
+
+            if (cash && cash >= total) {
+                const change = cash - total;
+                document.getElementById('change-amount').textContent = 'S/ ' + change.toFixed(2);
+                document.getElementById('change-display').style.display = 'block';
+            } else {
+                document.getElementById('change-display').style.display = 'none';
+            }
+        }
+
+        // Complete sale
+        function completeSale() {
+            const total = parseFloat(document.getElementById('total-input').value);
+            const cash = parseFloat(document.getElementById('cash-input').value);
+
+            if (!cash || cash < total) {
+                alert('¡Necesitas más dinero! 💰');
+                return;
+            }
+
+            alert('¡Venta completada! ✅');
+            clearCart();
+        }
+
+        // Add new product
+        function addProduct() {
+            const name = document.getElementById('product-name').value.trim();
+            const price = parseFloat(document.getElementById('product-price').value);
+
+            if (!name || !price || price <= 0) {
+                alert('¡Completa todos los campos! 📝');
+                return;
+            }
+
+            products.push({
+                id: nextProductId++,
+                name: name,
+                price: price
+            });
+
+            saveProducts();
+
+            document.getElementById('product-name').value = '';
+            document.getElementById('product-price').value = '';
+
+            renderProducts();
+            renderProductList();
+            updateStorageInfo();
+            alert('¡Producto agregado! ✅');
+        }
+
+        // Render product list in agregar tab
+        function renderProductList() {
+            const listContainer = document.getElementById('product-list');
+            let html = '';
+
+            products.forEach(product => {
+                html += `
+                    <div class="product-list-item">
+                        <div class="product-info">
+                            <div class="product-info-name">${product.name}</div>
+                            <div class="product-info-price">S/ ${product.price.toFixed(2)}</div>
+                        </div>
+                        <button class="delete-product-btn" onclick="deleteProduct(${product.id})">🗑️</button>
+                    </div>
+                `;
+            });
+
+            listContainer.innerHTML = html;
+        }
+
+        // Delete product
+        function deleteProduct(productId) {
+            products = products.filter(p => p.id !== productId);
+            cart = cart.filter(item => item.id !== productId);
+            saveProducts();
+            saveCart();
+            renderProducts();
+            renderCart();
+            renderProductList();
+            updateStorageInfo();
+        }
+
+        // Toggle theme menu
+        function toggleThemeMenu() {
+            const menu = document.getElementById('theme-menu');
+            menu.classList.toggle('active');
+        }
+
+        // Close theme menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const menu = document.getElementById('theme-menu');
+            const themeBtn = event.target.closest('.theme-btn');
+            const themeMenu = event.target.closest('.theme-menu');
+            
+            if (!themeBtn && !themeMenu && menu.classList.contains('active')) {
+                menu.classList.remove('active');
+            }
+        });
+
+        // Apply theme
+        function applyTheme(themeName) {
+            const theme = themes[themeName];
+            if (!theme) return;
+
+            // Update CSS variables
+            document.documentElement.style.setProperty('--primary-color', theme.primary);
+            document.documentElement.style.setProperty('--success-color', theme.success);
+            document.documentElement.style.setProperty('--danger-color', theme.danger);
+            document.documentElement.style.setProperty('--bg-from', theme.bgFrom);
+            document.documentElement.style.setProperty('--bg-to', theme.bgTo);
+
+            // Update active theme in menu
+            document.querySelectorAll('.theme-option').forEach(option => {
+                option.classList.remove('active');
+                if (option.getAttribute('data-theme') === themeName) {
+                    option.classList.add('active');
+                }
+            });
+
+            currentTheme = themeName;
+            saveTheme();
+            updateStorageInfo();
+
+            // Close menu
+            document.getElementById('theme-menu').classList.remove('active');
+        }
+
+        // Update storage info display
+        function updateStorageInfo() {
+            const productsCount = document.getElementById('products-count');
+            const themeName = document.getElementById('theme-name');
+            const cartCount = document.getElementById('cart-count');
+
+            if (productsCount) productsCount.textContent = products.length;
+            if (cartCount) {
+                const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+                cartCount.textContent = totalItems;
+            }
+            if (themeName) {
+                const themeNames = {
+                    rosa: 'Rosa Brillante',
+                    azul: 'Azul Cielo',
+                    verde: 'Verde Naturaleza',
+                    naranja: 'Naranja Energía',
+                    purpura: 'Púrpura Místico'
+                };
+                themeName.textContent = themeNames[currentTheme] || 'Rosa Brillante';
+            }
+        }
+
+        // Export data to JSON file
+        function exportData() {
+            const data = {
+                version: '1.0',
+                exportDate: new Date().toISOString(),
+                products: products,
+                theme: currentTheme,
+                cart: cart,
+                nextProductId: nextProductId
+            };
+
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `tiendafacil-backup-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            alert('✅ Backup descargado correctamente!');
+        }
+
+        // Import data from JSON file
+        function importData() {
+            const fileInput = document.getElementById('import-file');
+            const file = fileInput.files[0];
+
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+
+                    // Validate data structure
+                    if (!data.products || !Array.isArray(data.products)) {
+                        throw new Error('Formato de archivo inválido');
+                    }
+
+                    // Restore data
+                    products = data.products;
+                    nextProductId = data.nextProductId || (Math.max(...products.map(p => p.id), 0) + 1);
+                    
+                    if (data.theme && themes[data.theme]) {
+                        currentTheme = data.theme;
+                        applyTheme(currentTheme);
+                    }
+
+                    if (data.cart && Array.isArray(data.cart)) {
+                        cart = data.cart;
+                    }
+
+                    // Save to localStorage
+                    saveProducts();
+                    saveTheme();
+                    saveCart();
+
+                    // Re-render everything
+                    renderProducts();
+                    renderCart();
+                    renderProductList();
+                    updateStorageInfo();
+
+                    alert('✅ Datos importados correctamente!');
+                } catch (error) {
+                    alert('❌ Error al importar datos: ' + error.message);
+                }
+            };
+
+            reader.readAsText(file);
+            fileInput.value = ''; // Reset file input
+        }
+
+        // Clear all data
+        function clearAllData() {
+            if (!confirm('⚠️ ¿Estás seguro de que quieres borrar TODOS los datos?\n\nEsto eliminará:\n- Todos los productos\n- Configuración de tema\n- Carrito actual\n\n¡Esta acción NO se puede deshacer!')) {
+                return;
+            }
+
+            try {
+                // Clear storage
+                Storage.removeItem(STORAGE_KEYS.products);
+                Storage.removeItem(STORAGE_KEYS.theme);
+                Storage.removeItem(STORAGE_KEYS.cart);
+                Storage.removeItem(STORAGE_KEYS.nextId);
+
+                // Reset to defaults
+                products = [...DEFAULT_PRODUCTS];
+                nextProductId = 6;
+                cart = [];
+                currentTheme = 'rosa';
+                applyTheme('rosa');
+
+                // Save defaults
+                saveProducts();
+                saveTheme();
+                saveCart();
+
+                // Re-render
+                renderProducts();
+                renderCart();
+                renderProductList();
+                updateStorageInfo();
+
+                alert('✅ Todos los datos han sido eliminados y restaurados a valores predeterminados.');
+            } catch (e) {
+                alert('❌ Error al borrar datos: ' + e.message);
+            }
+        }
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>
